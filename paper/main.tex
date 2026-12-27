@@ -1,0 +1,492 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,microtype}
+\usepackage[letterpaper,textwidth=5.95in,textheight=8.75in,centering,headsep=15pt]{geometry}
+\usepackage{xcolor}
+\definecolor{linkblue}{RGB}{18,73,104}
+\usepackage[colorlinks=true,allcolors=linkblue,bookmarksnumbered=true,
+  pdftitle={Critical points of the Riesz potential of a regular polygon},pdfauthor={}]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\numberwithin{equation}{section}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Io}{\mathcal I_{\beta}}
+\newcommand{\Lo}{\mathcal L_{\beta}}
+\newcommand{\T}{\mathcal T}
+\newcommand{\Sum}{\sum_{j=0}^{n-1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\DeclareMathOperator{\csch}{csch}
+\allowdisplaybreaks[1]
+\raggedbottom
+\title[Critical points of polygonal Riesz potentials]{Critical points of the Riesz potential\\ of a regular polygon}
+\author{Anonymous}
+\date{}
+\subjclass[2020]{Primary 31B10, Secondary 26D15, 33B10}
+\keywords{Riesz potential, electrostatic equilibrium, roots of unity, Abel integral, nondegenerate critical point}
+\begin{document}
+\begin{abstract}
+Place equal positive charges at the vertices of a regular $n$-gon
+in $\RR^3$, $n\ge3$. We prove that their potential with kernel $|x|^{-2\beta}$
+has exactly $n+1$ critical points for every $0<\beta\le 1$.
+Besides the center, there is one critical point on each open segment
+from the center to an edge midpoint. All are nondegenerate.
+This includes the Coulomb kernel and extends the known uniqueness
+result near $\beta=1$ to the full interval on its left.
+For $0<\beta<1$ a second-order differential operator in logarithmic
+radius reduces uniqueness to a sign property of an Abel integral.
+The rational function being integrated increases wherever it is
+nonpositive. This forces the radial derivative to change sign exactly once. The counting and nondegeneracy statements have
+also been formalized in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Symmetry gives a zero of the electric field at the center of a regular
+polygon of equal positive charges. It also forces the field to be radial along
+each segment joining the center to an edge midpoint. Near the center
+the field on such a segment points inward, whereas at the midpoint
+it points outward. This argument locates at least one zero per segment.
+It leaves two questions. Can the field reverse direction more than once
+on a segment? Can it vanish away from the symmetry axes?
+
+For the Coulomb field, Baker~\cite[Section~II]{Baker} stated the count
+of $n$ noncentral zeros and gave the sign-change argument for existence.
+Bilogliadov~\cite{Bil} studied this problem for the Riesz family.
+He located the noncentral equilibria on the apothems and obtained
+bounds on their radii for $0<\beta<1$. He established the exact count
+at $\beta=1$ and, for each fixed $n$, in a neighborhood of that exponent.
+For $\beta=1$ he also proved radial nondegeneracy (Lemma~6.8 of the
+preprint).
+He also treated the Coulomb cases $n=3,4$ and the equilateral triangle
+for $0<\beta<1$. See Theorems~3.1, 5.2 and~5.3 and Examples~3.2, 3.3
+and~5.4 in the preprint version of~\cite{Bil}. The neighborhood
+result alone gives no guarantee that the Coulomb exponent $1/2$ lies
+in the interval for a given $n$.
+
+We normalize the circumradius to one and write
+\[
+ \phi_j=\frac{2\pi j}{n},\qquad
+ v_j=(\cos\phi_j,\sin\phi_j,0),\qquad
+ m_j=\tfrac12(v_j+v_{j+1}),
+\]
+with indices taken modulo $n$. Put $P=\{v_0,\ldots,v_{n-1}\}$ and define
+\begin{equation}\label{eq:potential}
+ V_\beta(p)=\Sum |p-v_j|^{-2\beta},
+ \qquad p\in\RR^3\setminus P.
+\end{equation}
+The open apothem corresponding to the $j$th edge is
+$\{t m_j:0<t<1\}$.
+
+\begin{theorem}\label{thm:main}
+For every integer $n\ge3$ and every $0<\beta\le1$, the critical set of
+$V_\beta$ consists of the origin and exactly one point on each open
+apothem. All $n+1$ points are nondegenerate. In three dimensions
+the origin has Morse index one and the other points have Morse index two.
+\end{theorem}
+
+\begin{corollary}\label{cor:coulomb}
+The electric field of $n\ge3$ identical positive charges at the vertices
+of a regular polygon has exactly $n+1$ finite zeros.
+\end{corollary}
+\begin{proof}
+The field is a positive multiple of $-\nabla V_{1/2}$. Translation,
+orthogonal transformations and uniform scaling carry the zero set to
+its image under the same transformation.
+\end{proof}
+
+The problem concerns a fixed configuration in the wider study of
+electrostatic equilibria, for which we refer to
+Gabrielov, Novikov and Shapiro~\cite{GNS} and
+Edelsbrunner, Fillmore and Oliveira~\cite{EFO}.
+The main issue here is radial uniqueness. The angular reduction follows
+from the Poisson kernel summed over the roots of unity. For the radial
+problem we use that same sum a second time, after applying a differential
+operator. This gives a rational function whose negative values are
+strictly ordered. Section~\ref{sec:abel} shows why this order survives
+integration in the precise form needed for uniqueness.
+
+\section{Reduction to an apothem}\label{sec:reduce}
+
+At a critical point of~\eqref{eq:potential},
+\begin{equation}\label{eq:bary}
+ p=\frac{\sum_j |p-v_j|^{-2\beta-2}v_j}
+          {\sum_j |p-v_j|^{-2\beta-2}}.
+\end{equation}
+Every coefficient in this convex combination is positive. Thus $p$
+lies in the relative interior of the polygon. The normal
+derivative of $V_\beta$ vanishes in the plane of the polygon by reflection
+symmetry. We may therefore use plane polar coordinates $(r,\theta)$
+with $0<r<1$ after recording the origin as a critical point.
+
+\subsection{A positive integral of a rational kernel}
+For $x>1$ put
+\[
+ c_j(\theta)=\cos(\theta-\phi_j),\qquad
+ F_\beta(x,\theta)=\Sum (x-c_j(\theta))^{-\beta},\qquad g=F_1 .
+\]
+Write $r=e^{-u}$ and $x=\cosh u=(r+r^{-1})/2$. Then
+\begin{equation}\label{eq:coord}
+ V_\beta(r,\theta)=(2r)^{-\beta}F_\beta(x,\theta).
+\end{equation}
+For $0<\beta<1$ set
+\begin{equation}\label{eq:abel}
+ C_\beta=\int_0^\infty\frac{t^{-\beta}}{1+t}\dd t,\qquad
+ \Io f(x)=\frac{1}{C_\beta}\int_0^\infty t^{-\beta} f(x+t)\dd t.
+\end{equation}
+Set $\mathcal I_1 f=f$ throughout. For $k=1,2,3$ and $c\le1$ we have
+\begin{equation}\label{eq:mom}
+ \Io[(\,\cdot-c)^{-k}](x)=b_k(x-c)^{1-\beta-k},
+ \qquad (b_1,b_2,b_3)=
+ \left(1,\beta,\frac{\beta(\beta+1)}{2}\right).
+\end{equation}
+Indeed, for $\beta<1$ the substitution $t=(x-c)s$ gives the power
+of $x-c$. Integrating the derivative of $s^{1-\beta}(1+s)^{-k}$
+from zero to infinity yields $b_{k+1}=(k-1+\beta)b_k/k$.
+Both boundary terms vanish. For $\beta=1$ the formula follows by
+evaluation. In particular $F_\beta=\Io g$ in the first variable.
+
+The Fourier expansion of the Poisson kernel gives
+\begin{align}
+ g(\cosh u,\theta)
+ &=\frac{n}{\sinh u}\left(1+2\sum_{k=1}^\infty e^{-knu}\cos(kn\theta)\right)
+ \notag\\
+ &=\frac{n\sinh(nu)}
+ {\sinh u\,(\cosh(nu)-\cos(n\theta))}.\label{eq:poisson}
+\end{align}
+Indeed, summing $e^{-im\phi_j}$ over $j$ annihilates every frequency
+$m$ not divisible by $n$. The series converges absolutely for $u>0$.
+Related positive integral representations of polygonal sums occur
+in the dihedral many-body problem~\cite{FP} and in
+\cite[Corollary~2.2, preprint version]{Bil}.
+
+\begin{lemma}\label{lem:angle}
+For $0<r<1$, the angular derivative of $V_\beta$ vanishes precisely
+when $\sin(n\theta)=0$. Along the rays through vertices the radial
+derivative is strictly positive. On every apothem the angular second
+derivative is strictly positive.
+\end{lemma}
+\begin{proof}
+The right side of~\eqref{eq:poisson} is strictly increasing in
+$w=\cos(n\theta)$ with positive derivative. For fixed $x>1$ we can
+differentiate $\Io g$ with respect to $w$ under the integral.
+Indeed $\partial_w g(t,w)=O(t^{-n-1})$ as $t\to\infty$ uniformly
+for $|w|\le1$, and the denominator stays separated from zero for
+$t\ge x$ on bounded intervals. Thus $V_\beta(r,\theta)=H_r(w)$
+with $H_r'(w)>0$, including at the endpoints by continuous extension.
+Consequently $\partial_\theta V_\beta=-n\sin(n\theta)H_r'(w)$,
+and at an apothem $\partial_{\theta\theta} V_\beta=n^2 H_r'(-1)>0$.
+
+To exclude a vertex ray, take $\theta=0$. Write $c_j=c_j(0)$,
+$D_j=1+r^2-2rc_j$ and $a=1-r^2$. Factoring the roots of unity gives
+$\prod_j D_j=(1-r^n)^2$. Its logarithmic derivative yields
+\[
+ \Sum \frac{c_j-r}{D_j}=\frac{nr^{n-1}}{1-r^n}>0.
+\]
+Since $D_j-a=-2r(c_j-r)$, each product
+$(c_j-r)(D_j^{-\beta}-a^{-\beta})$ is nonnegative. Hence
+\[
+ \frac{\partial_r V_\beta(r,0)}{2\beta}
+ =\Sum \frac{c_j-r}{D_j}D_j^{-\beta}
+ \ \ge\ a^{-\beta}\frac{nr^{n-1}}{1-r^n}>0.
+\]
+Rotation gives the assertion on all vertex rays.
+\end{proof}
+
+\subsection{Existence and endpoint signs}
+Fix $\theta=\pi/n$ and suppress this argument in $c_j$, $F_\beta$ and
+$g$. Set $v(r)=V_\beta(r,\pi/n)$ and $a_n=\cos(\pi/n)=\max_j c_j$.
+For any direction $\theta$, the first two trigonometric moments are
+$\sum_j c_j(\theta)=0$ and $\sum_j c_j(\theta)^2=n/2$, since $n\ge3$.
+The Taylor expansion at the origin therefore gives
+\begin{equation}\label{eq:center}
+ V_\beta(r,\theta)=n+n\beta^2 r^2+O(r^3).
+\end{equation}
+In particular $v'(r)>0$ for all sufficiently small $r>0$. At the other
+end of the apothem,
+\[
+ v'(a_n)=2\beta\Sum(c_j-a_n)(1+a_n^2-2a_n c_j)^{-\beta-1}<0,
+\]
+since at least one $c_j$ is strictly smaller than $a_n$. Thus $v'$ has
+a zero in $(0,a_n)$. We next show that every such zero is simple and
+that two distinct zeros are impossible.
+
+\section{A sign criterion for the radial derivative}\label{sec:abel}
+
+Our use of~\eqref{eq:abel} rests on the following observation. The
+hypothesis concerns only pairs at which the later value is nonpositive.
+
+\begin{lemma}\label{lem:transfer}
+Let $q:(1,\infty)\to\RR$ be measurable and suppose that
+\begin{equation}\label{eq:order}
+  1<x<y,\quad q(y)\le0
+  \quad\Longrightarrow\quad q(x)<q(y).
+\end{equation}
+Let $k:(0,\infty)\to(0,\infty)$ be nonincreasing and suppose
+$\T q(x)=\int_0^\infty k(t)q(x+t)\dd t$ converges absolutely for every
+$x>1$. Then
+\begin{equation}\label{eq:transfer}
+  1<x<y,\quad \T q(x)\ge0
+  \quad\Longrightarrow\quad \T q(y)>0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+If $q(y)\ge0$, then $q(y+t)>0$ for every $t>0$ by~\eqref{eq:order},
+and the conclusion follows. Suppose $q(y)<0$ and put $\delta=y-x$.
+Write $q_+=\max(q,0)$ and $q_-=\max(-q,0)$. By~\eqref{eq:order},
+$q_-$ is nonincreasing. Moreover $q_-(x+t)>q_-(y+t)$ for
+$0<t<\delta$, since $q(x+t)<q(y)<0$. Thus $\T q_-(x)>\T q_-(y)$.
+On the other hand $q_+$ vanishes on $(x,y]$, so
+\[
+  \T q_+(x)=\int_0^\infty k(t+\delta)q_+(y+t)\dd t
+  \le \T q_+(y).
+\]
+Subtracting gives $\T q(y)>\T q(x)\ge0$.
+\end{proof}
+
+To count the zeros of $v'$, we use a positive weight that cancels
+one derivative after the change of variables. In the variable $u$ let
+\begin{equation}\label{eq:W}
+ U(u)=e^{\beta u}F_\beta(\cosh u)=2^\beta v(e^{-u}),
+ \qquad W(u)=e^{-2\beta u}U'(u).
+\end{equation}
+Then
+\begin{equation}\label{eq:L}
+ W'(u)=e^{-\beta u}(\Lo F_\beta)(\cosh u),
+ \qquad
+ \Lo=(x^2-1)\partial_x^2+x\partial_x-\beta^2 .
+\end{equation}
+Indeed, differentiating $e^{-2\beta u}U'$ cancels the first derivative
+of $F_\beta(\cosh u)$ in the expression for $e^{\beta u}W'$.
+
+\begin{proposition}\label{prop:Q}
+For $x>1$ we have $\Lo F_\beta=\Io Q_\beta$, where
+\begin{align}
+ Q_\beta(x)
+ &=\Sum\left(\frac{(1+2\beta)c_j}{(x-c_j)^2}
+          +\frac{2(c_j^2-1)}{(x-c_j)^3}\right)\label{eq:Q}\\
+ &=(x^2-1)g''(x)+(3-2\beta)xg'(x)+(1-2\beta)g(x).
+ \label{eq:Qg}
+\end{align}
+\end{proposition}
+\begin{proof}
+Applying $\Lo$ to $(x-c)^{-\beta}$ gives
+\[
+ \frac{\beta(1+2\beta)c}{(x-c)^{\beta+1}}
+   +\frac{\beta(\beta+1)(c^2-1)}{(x-c)^{\beta+2}} .
+\]
+By~\eqref{eq:mom} these are the images under $\Io$ of the two terms
+in~\eqref{eq:Q} with $c_j=c$. Expanding the derivatives of
+$g(x)=\sum_j(x-c_j)^{-1}$ proves~\eqref{eq:Qg}.
+\end{proof}
+
+In view of~\eqref{eq:L}, it remains to verify~\eqref{eq:order} for
+$Q_\beta$. Its decay $Q_\beta(x)=O(x^{-2})$ is sufficient for absolute
+convergence in Lemma~\ref{lem:transfer} when $k(t)=t^{-\beta}/C_\beta$
+and $0<\beta<1$. At $\beta=1$ condition~\eqref{eq:order} already gives
+the implication~\eqref{eq:transfer} for the identity operator.
+
+\section{The hyperbolic quotient and uniqueness}\label{sec:unique}
+
+Write $s=\sinh u$, $d=\cosh u$ and $h=\tanh(nu/2)$ for $u>0$. On the
+apothem, $\cos(n\theta)=-1$, so~\eqref{eq:poisson} gives $g(d)=nh/s$.
+Since $\partial_x=s^{-1}\partial_u$ at $x=d$, formula~\eqref{eq:Qg}
+becomes
+\begin{equation}\label{eq:factor}
+ \frac{Q_\beta(d)}{n}=\frac{h''}{s}
+              +2\beta\frac{h-sd h'}{s^3}
+       =A(u)\bigl(2\beta R(u)-1\bigr),
+\end{equation}
+where the primes on $h$ denote derivatives in $u$ and
+\[
+ A(u)=\frac{-h''}{s},\qquad
+ R(u)=\frac{h-sd h'}{-h''s^2}.
+\]
+The identities
+\[
+ \frac{h'}h=\frac{n}{\sinh(nu)},\qquad
+ -h''=\frac{n^2h}{1+\cosh(nu)}
+\]
+show that $A$ is positive and strictly decreasing. Indeed,
+$h/u$ decreases by strict concavity of $h$ on the positive half-line,
+and both $u/s$ and $1/(1+\cosh(nu))$ decrease. They also give
+\begin{equation}\label{eq:R}
+ R(u)=\frac{u\coth(nu/2)}{n^2}\,
+       \frac{\sinh(nu)-(n/2)\sinh(2u)}{u\sinh^2 u}.
+\end{equation}
+The first factor increases strictly since
+$(u\coth u)'=(sd-u)/s^2>0$. We prove the same for the second factor.
+
+\begin{lemma}\label{lem:H}
+For every real $\lambda>2$, the function
+\[
+ H_\lambda(u)=
+ \frac{\sinh(\lambda u)-(\lambda/2)\sinh(2u)}{u\sinh^2 u}
+\]
+is positive and strictly increasing on $(0,\infty)$.
+\end{lemma}
+\begin{proof}
+Positivity follows from strict increase of $\sinh t/t$ for $t>0$.
+Differentiation gives $H_\lambda'(u)=B(u,\lambda)/(u^2s^3)$, where
+\[
+ B(u,\lambda)=\lambda u s\cosh(\lambda u)+\lambda s(u+sd)
+                     -(s+2ud)\sinh(\lambda u).
+\]
+Fix $u>0$. We have $B(u,2)=0$, and
+\[
+ \partial_\lambda^2 B(u,\lambda)
+ =u^2s\sinh(\lambda u)
+   \bigl(1+\lambda u\coth(\lambda u)-2u\coth u\bigr).
+\]
+The expression in parentheses increases with $\lambda$ and equals
+$1-u/(sd)>0$ at $\lambda=2$. It thus suffices to check that
+\[
+ J(u):=\partial_\lambda B(u,2)=s(u+sd)-2u^2d
+\]
+is positive. But $J(0)=J'(0)=0$ and
+\[
+ J''(u)=7s(sd-u)+2(s^2-u^2)d>0,
+\]
+since $\sinh u>u$ for $u>0$. It follows that $J(u)>0$ and hence
+$B(u,\lambda)>0$ for every $\lambda>2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By~\eqref{eq:R} and Lemma~\ref{lem:H}, $R$ increases strictly.
+If $Q_\beta(\cosh u_2)\le0$ and $0<u_1<u_2$, then
+\[
+ 2\beta R(u_1)-1<2\beta R(u_2)-1\le0,\qquad A(u_1)>A(u_2)>0 .
+\]
+Multiplying as in~\eqref{eq:factor} gives
+$Q_\beta(\cosh u_1)<Q_\beta(\cosh u_2)$, proving~\eqref{eq:order}.
+Lemma~\ref{lem:transfer}, Proposition~\ref{prop:Q}
+and~\eqref{eq:L}, with the identity operator at $\beta=1$, give
+\begin{equation}\label{eq:Wsign}
+ 0<u_1<u_2,\quad W'(u_1)\ge0
+ \quad\Longrightarrow\quad W'(u_2)>0 .
+\end{equation}
+
+By~\eqref{eq:W} and~\eqref{eq:center},
+\[
+ W(u)=-2^\beta e^{-(2\beta+1)u}v'(e^{-u})<0
+ \qquad\text{for all sufficiently large }u .
+\]
+If $W(u_0)=0$, then $W'(u_0)<0$. Otherwise~\eqref{eq:Wsign} would
+force $W$ to increase strictly from zero on $(u_0,\infty)$.
+Two zeros would give a zero of $W'$ between them by Rolle's theorem,
+forcing $W'>0$ at the second zero. Thus there is at most one zero.
+Existence was proved in Section~\ref{sec:reduce}. By rotation and
+Lemma~\ref{lem:angle} this accounts for all critical points.
+
+At a zero of $W$, with $r=e^{-u}$, we have
+\[
+ 0>W'(u)=2^\beta e^{-2\beta u}r^2 v''(r).
+\]
+In the orthonormal frame of radial, tangential and vertical directions,
+reflections in the plane of the polygon and in the vertical plane
+through the apothem make all mixed Hessian entries vanish. The diagonal entries
+at this critical point are
+\[
+ v''(r)<0,\qquad r^{-2}\partial_{\theta\theta}V_\beta(r,\pi/n)>0,\qquad
+ -2\beta\Sum(1+r^2-2rc_j)^{-\beta-1}<0,
+\]
+where the middle inequality is Lemma~\ref{lem:angle}. At the origin,
+\eqref{eq:center} gives both planar eigenvalues $2n\beta^2$, and the
+vertical eigenvalue is $-2n\beta$. This proves nondegeneracy and the
+stated indices.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+The formalization uses Lean~4 and mathlib~\cite{Lean,Mathlib}.
+In \texttt{Riesz.lean}, the main theorem
+\texttt{Polygon.Riesz.riesz\_polygon} quantifies
+over all integers $n\ge3$ and all real $0<\beta\le1$. It excludes the
+sources from the domain, defines criticality by vanishing of the
+Fr\'echet derivative in three dimensions, and proves the count, location
+and uniqueness assertions of Theorem~\ref{thm:main}. It also proves
+differentiability of the derivative at each critical point and injectivity
+of the second derivative as a map into the dual space. The Morse indices
+are computed in the proof above and are outside the formal statement.
+
+The proof uses the power kernel case of Lemma~\ref{lem:transfer} in
+\texttt{Polygon/GAbel.lean} and the quotient inequality of
+Lemma~\ref{lem:H} in \texttt{Polygon/Ratio.lean}.
+The implication~\eqref{eq:Wsign} appears as
+\texttt{W\_sign} in \texttt{Polygon/GSign.lean}. The field of Coulomb
+charges is also treated directly. The theorem
+\texttt{Polygon.coulomb\_polygon} covers the unit polygon. Its extension
+\texttt{Polygon.placed\_polygon} allows a similarity and multiplication
+of the field by a positive constant.
+
+\subsection*{Code availability}
+The supplementary files include all project sources, a dependency
+lockfile, and the script \texttt{verify.py}. Rebuilding the 45 modules
+with Lean~4.19.0 and running \texttt{Audit.lean} reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
+as axioms for each of the three main declarations.
+
+\subsection*{Use of generative AI}
+OpenAI Codex assisted with developing the mathematical arguments,
+searching the literature, drafting the manuscript and writing the
+Lean formalization. The machine checks described above apply to the
+formal statements. They do not establish priority or verify the
+bibliographical claims.
+
+\clearpage
+\begin{thebibliography}{9}
+
+\bibitem{Baker}
+S.~D. Baker,
+On the field of equal charges at the corners of a regular polygon,
+\emph{Amer. J. Phys.} \textbf{52} (1984), 265--266.
+\doi{10.1119/1.13703}.
+
+\bibitem{Bil}
+M.~Bilogliadov,
+Equilibria of Riesz potentials generated by point charges at the roots
+of unity, \emph{Comput. Methods Funct. Theory} \textbf{15} (2015),
+471--491. \doi{10.1007/s40315-015-0115-1}.
+Preprint under the title \emph{Equilibria of the field generated by
+point charges}, \href{https://arxiv.org/abs/1404.7198}{arXiv:1404.7198}.
+
+\bibitem{Lean}
+L.~de Moura and S.~Ullrich,
+The Lean 4 theorem prover and programming language,
+in \emph{Automated Deduction---CADE 28}, Lecture Notes in Comput. Sci.
+\textbf{12699}, Springer, 2021, 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{\texttt{10.1007/978-3-030-79876-5\_37}}.
+
+\bibitem{EFO}
+H.~Edelsbrunner, C.~Fillmore and G.~Oliveira,
+Counting equilibria of the electrostatic potential,
+\emph{Proc. Lond. Math. Soc.} (3) \textbf{132} (2026), e70163.
+\doi{10.1112/plms.70163}.
+
+\bibitem{FP}
+D.~L. Ferrario and A.~Portaluri,
+On the dihedral $n$-body problem,
+\emph{Nonlinearity} \textbf{21} (2008), 1307--1321.
+\doi{10.1088/0951-7715/21/6/009}.
+
+\bibitem{GNS}
+A.~Gabrielov, D.~Novikov and B.~Shapiro,
+Mystery of point charges,
+\emph{Proc. Lond. Math. Soc.} (3) \textbf{95} (2007), 443--472.
+\doi{10.1112/plms/pdm012}.
+
+\bibitem{Mathlib}
+The mathlib Community,
+The Lean mathematical library,
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference
+on Certified Programs and Proofs}, ACM, 2020, 367--381.
+\doi{10.1145/3372885.3373824}.
+
+\end{thebibliography}
+\end{document}

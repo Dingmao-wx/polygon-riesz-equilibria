@@ -1,0 +1,107 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Project modules built from source with -DautoImplicit=false -DwarningAsError=true.
+Dependencies: existing compiled libraries; git revisions matched lake-manifest.json.
+No preexisting project oleans in LEAN_PATH.
+45 modules passed.
+Audit OK
+Polygon OK
+Polygon.Abel OK
+Polygon.Angles OK
+Polygon.Angular OK
+Polygon.Base OK
+Polygon.GAbel OK
+Polygon.GAngular OK
+Polygon.GCount OK
+Polygon.GHyper OK
+Polygon.GInside OK
+Polygon.GLink OK
+Polygon.GMoments OK
+Polygon.GProject OK
+Polygon.GRadial OK
+Polygon.GSign OK
+Polygon.GUnique OK
+Polygon.GWDeriv OK
+Polygon.General OK
+Polygon.Gradient OK
+Polygon.HMono OK
+Polygon.Hyper OK
+Polygon.Inside OK
+Polygon.JPolar OK
+Polygon.Link OK
+Polygon.Moments OK
+Polygon.Normal OK
+Polygon.Period OK
+Polygon.Plane OK
+Polygon.Poisson OK
+Polygon.PoissonSign OK
+Polygon.Project OK
+Polygon.Radial OK
+Polygon.Ratio OK
+Polygon.Segment OK
+Polygon.Sign OK
+Polygon.Similarity OK
+Polygon.Simple OK
+Polygon.Space OK
+Polygon.Tangent OK
+Polygon.Trig OK
+Polygon.Unique OK
+Polygon.Vertex OK
+Polygon.WDeriv OK
+Riesz OK
+
+def Polygon.distSq : Polygon.Point → Polygon.Point → ℝ :=
+fun p v => (p.1 - v.1) ^ 2 + (p.2.1 - v.2.1) ^ 2 + (p.2.2 - v.2.2) ^ 2
+def Polygon.vertex : ℕ → ℕ → Polygon.Point :=
+fun n j => Polygon.ray (Polygon.angle n j) 1
+def Polygon.placedField : ℕ → (ℕ → Polygon.Point) → ℝ → Polygon.Point → Polygon.Point :=
+fun n V k p => ∑ j ∈ Finset.range n, (k / √(Polygon.distSq p (V j)) ^ 3) • (p - V j)
+def Polygon.PlacedZeroAt : ℕ → (ℕ → Polygon.Point) → ℝ → Polygon.Point → Prop :=
+fun n V k p => (∀ j < n, p ≠ V j) ∧ Polygon.placedField n V k p = 0
+def Polygon.Riesz.potential : ℝ → ℕ → Polygon.Point → ℝ :=
+fun b n p => ∑ j ∈ Finset.range n, Polygon.distSq p (Polygon.vertex n j) ^ (-b)
+def Polygon.Riesz.Critical : ℝ → ℕ → Polygon.Point → Prop :=
+fun b n p => (∀ j < n, p ≠ Polygon.vertex n j) ∧ fderiv ℝ (Polygon.Riesz.potential b n) p = 0
+Polygon.coulomb_polygon (n : ℕ) (hn : 3 ≤ n) :
+  Polygon.ZeroAt n 0 ∧
+    (Polygon.zeros n).Finite ∧
+      (Polygon.zeros n).ncard = n + 1 ∧
+        (∀ j < n,
+            ∃! p,
+              p ∈ openSegment ℝ 0 ((1 / 2) • (Polygon.vertex n j + Polygon.vertex n ((j + 1) % n))) ∧
+                Polygon.ZeroAt n p) ∧
+          ∀ (p : Polygon.Point),
+            Polygon.ZeroAt n p →
+              p = 0 ∨ ∃ j < n, p ∈ openSegment ℝ 0 ((1 / 2) • (Polygon.vertex n j + Polygon.vertex n ((j + 1) % n)))
+Polygon.placed_polygon (n : ℕ) (hn : 3 ≤ n) (V : ℕ → Polygon.Point) (k : ℝ) (hk : 0 < k) (z : Polygon.Point)
+  (A : Polygon.Point ≃ₗ[ℝ] Polygon.Point) (a : ℝ) (ha : 0 < a)
+  (hA : ∀ (p q : Polygon.Point), Polygon.distSq (A p) (A q) = a ^ 2 * Polygon.distSq p q)
+  (hV : ∀ j < n, V j = z + A (Polygon.vertex n j)) :
+  Polygon.placedZeros n V k = (fun p => z + A p) '' Polygon.zeros n ∧
+    Polygon.PlacedZeroAt n V k z ∧
+      (Polygon.placedZeros n V k).Finite ∧
+        (Polygon.placedZeros n V k).ncard = n + 1 ∧
+          (∀ j < n, ∃! p, p ∈ openSegment ℝ z ((1 / 2) • (V j + V ((j + 1) % n))) ∧ Polygon.PlacedZeroAt n V k p) ∧
+            ∀ (p : Polygon.Point),
+              Polygon.PlacedZeroAt n V k p → p = z ∨ ∃ j < n, p ∈ openSegment ℝ z ((1 / 2) • (V j + V ((j + 1) % n)))
+Polygon.Riesz.riesz_polygon (n : ℕ) (hn : 3 ≤ n) (b : ℝ) (hb : 0 < b) (hb1 : b ≤ 1) :
+  Polygon.Riesz.Critical b n 0 ∧
+    {p | Polygon.Riesz.Critical b n p}.Finite ∧
+      {p | Polygon.Riesz.Critical b n p}.ncard = n + 1 ∧
+        (∀ j < n,
+            ∃! p,
+              p ∈ openSegment ℝ 0 ((1 / 2) • (Polygon.vertex n j + Polygon.vertex n ((j + 1) % n))) ∧
+                Polygon.Riesz.Critical b n p) ∧
+          (∀ (p : Polygon.Point),
+              Polygon.Riesz.Critical b n p →
+                p = 0 ∨
+                  ∃ j < n, p ∈ openSegment ℝ 0 ((1 / 2) • (Polygon.vertex n j + Polygon.vertex n ((j + 1) % n)))) ∧
+            ∀ (p : Polygon.Point),
+              Polygon.Riesz.Critical b n p →
+                DifferentiableAt ℝ (Polygon.Riesz.potential b n) p ∧
+                  DifferentiableAt ℝ (fderiv ℝ (Polygon.Riesz.potential b n)) p ∧
+                    Function.Injective ⇑(fderiv ℝ (fderiv ℝ (Polygon.Riesz.potential b n)) p)
+'Polygon.coulomb_polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.placed_polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.riesz_polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+PASS
