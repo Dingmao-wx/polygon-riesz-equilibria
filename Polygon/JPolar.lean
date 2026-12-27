@@ -4,16 +4,16 @@ noncomputable section
 open Real Filter
 namespace Polygon.Riesz
 
-private def tangential (θ : ℝ) (p : Point) : ℝ := cos θ * p.2.1 - sin θ * p.1
+def tangential (θ : ℝ) (p : Point) : ℝ := cos θ * p.2.1 - sin θ * p.1
 
-private theorem tangential_ray (b : ℝ) (n : ℕ) (θ r : ℝ) :
+theorem tangential_ray (b : ℝ) (n : ℕ) (θ r : ℝ) :
     tangential θ (field b n (ray θ r)) = angular b n θ r := by
   rw [field_ray]
   change cos θ * (radial b n θ r * (-sin θ) + angular b n θ r * cos θ) -
       sin θ * (radial b n θ r * (-cos θ) + angular b n θ r * (-sin θ)) = _
   linear_combination angular b n θ r * cos_sq_add_sin_sq θ
 
-private theorem radial_ray (b : ℝ) (n : ℕ) (θ r : ℝ) :
+theorem radial_ray (b : ℝ) (n : ℕ) (θ r : ℝ) :
     (-cos θ) * (field b n (ray θ r)).1 - sin θ * (field b n (ray θ r)).2.1 =
       radial b n θ r := by
   rw [field_ray]
@@ -21,13 +21,13 @@ private theorem radial_ray (b : ℝ) (n : ℕ) (θ r : ℝ) :
       sin θ * (radial b n θ r * (-sin θ) + angular b n θ r * cos θ) = _
   linear_combination radial b n θ r * cos_sq_add_sin_sq θ
 
-private theorem ray_dr (θ r : ℝ) : HasDerivAt (ray θ) (ray θ 1) r :=
+theorem ray_dr (θ r : ℝ) : HasDerivAt (ray θ) (ray θ 1) r :=
   ((hasDerivAt_id' r).mul_const (cos θ)).prodMk
     (((hasDerivAt_id' r).mul_const (sin θ)).prodMk (hasDerivAt_const r (0 : ℝ)))
 
-private def tangent (θ r : ℝ) : Point := (r * (-sin θ), r * cos θ, 0)
+def tangent (θ r : ℝ) : Point := (r * (-sin θ), r * cos θ, 0)
 
-private theorem ray_dt (θ r : ℝ) : HasDerivAt (fun t => ray t r) (tangent θ r) θ :=
+theorem ray_dt (θ r : ℝ) : HasDerivAt (fun t => ray t r) (tangent θ r) θ :=
   ((hasDerivAt_cos θ).const_mul r).prodMk
     (((hasDerivAt_sin θ).const_mul r).prodMk (hasDerivAt_const θ (0 : ℝ)))
 
@@ -44,7 +44,7 @@ theorem radial_kernel {b : ℝ} {n : ℕ} {θ r : ℝ}
       sin θ * (fderiv ℝ (field b n) (ray θ r) (ray θ 1)).2.1) r at hp
   simpa only [hk, radial_ray, Prod.fst_zero, Prod.snd_zero, mul_zero, sub_zero] using hp
 
-private theorem radial_cross {b : ℝ} {n : ℕ} {θ r : ℝ}
+theorem radial_cross {b : ℝ} {n : ℕ} {θ r : ℝ}
     (hd : DifferentiableAt ℝ (field b n) (ray θ r))
     (hθ : ∀ s : ℝ, 0 < s → s < 1 → angular b n θ s = 0)
     (hr : 0 < r) (hr1 : r < 1) :
@@ -59,7 +59,7 @@ private theorem radial_cross {b : ℝ} {n : ℕ} {θ r : ℝ}
   filter_upwards [Ioo_mem_nhds hr hr1] with s hs
   exact (tangential_ray b n θ s).trans (hθ s hs.1 hs.2)
 
-private theorem angle_cross {b : ℝ} {n : ℕ} {θ r : ℝ}
+theorem angle_cross {b : ℝ} {n : ℕ} {θ r : ℝ}
     (hd : DifferentiableAt ℝ (field b n) (ray θ r))
     (hz : field b n (ray θ r) = 0) :
     HasDerivAt (fun t => angular b n t r)
@@ -74,7 +74,7 @@ private theorem angle_cross {b : ℝ} {n : ℕ} {θ r : ℝ}
   simp only [hz, Prod.fst_zero, Prod.snd_zero, mul_zero, zero_add, tangential_ray] at hp
   exact hp
 
-private theorem tangent_decomp (θ : ℝ) {r : ℝ} (hr : 0 < r)
+theorem tangent_decomp (θ : ℝ) {r : ℝ} (hr : 0 < r)
     {v : Point} (hv : v.2.2 = 0) :
     ∃ a d : ℝ, v = a • ray θ 1 + d • tangent θ r := by
   refine ⟨cos θ * v.1 + sin θ * v.2.1, (cos θ * v.2.1 - sin θ * v.1) / r, ?_⟩

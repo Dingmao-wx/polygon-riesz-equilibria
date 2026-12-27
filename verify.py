@@ -3,7 +3,7 @@ Run from this project. No output is written to the dependency checkout.
 """
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
-import os, sys, re, argparse, subprocess, tempfile, hashlib, json, shutil
+import os, sys, re, argparse, subprocess, tempfile, hashlib, json
 
 def main():
     root = Path(__file__).resolve().parent
@@ -66,14 +66,27 @@ def main():
                 done[m]=fut.result()
                 print(len(done),m,'OK',flush=True)
     if hashes()!=inputs: raise RuntimeError('Sources changed during build')
-    names=['Polygon.coulomb_polygon','Polygon.placed_polygon','Polygon.Riesz.riesz_polygon']
+    names=re.findall(r'^#print axioms ([\w.]+)$', Path('Audit.lean').read_text(encoding='utf-8'), re.M)
+    required = {'Polygon.coulomb_polygon', 'Polygon.placed_polygon', 'Polygon.Riesz.riesz_polygon',
+                'Polygon.Riesz.manuscript_theorem', 'Polygon.Riesz.transfer_kernel',
+                'Polygon.Riesz.morse_index', 'Polygon.Riesz.operator_abel', 'Polygon.Riesz.angular_lemma',
+                'Polygon.ratio_strictMonoOn', 'Polygon.Riesz.center_expansion'}
+    if len(set(names)) != 49 or not required.issubset(names):
+        raise RuntimeError('Unexpected set of manuscript declarations')
+    allowed = {'propext', 'Classical.choice', 'Quot.sound'}
     for name in names:
-        line=f"'{name}' depends on axioms: [propext, Classical.choice, Quot.sound]"
-        if line not in done['Audit'].splitlines(): raise RuntimeError(done['Audit'])
+        prefix=f"'{name}' depends on axioms: "
+        lines = [line for line in done['Audit'].splitlines() if line.startswith(prefix)]
+        if len(lines) != 1:
+            raise RuntimeError(f'Expected one axiom report for {name}')
+        line=lines[0]
+        axioms=set(line[len(prefix):].strip('[]').split(', '))
+        if not axioms.issubset(allowed): raise RuntimeError(line)
         print(line,flush=True)
     report=[version, 'Project modules built from source with -DautoImplicit=false -DwarningAsError=true.',
             'Dependencies: existing compiled libraries; git revisions matched lake-manifest.json.',
             'No preexisting project oleans in LEAN_PATH.',f'{len(done)} modules passed.',
+            f'{len(names)} axiom reports checked.',
             *[f'{m} OK' for m in sorted(done)],'',done['Audit'],'PASS']
     (out/'verification.txt').write_text('\n'.join(report)+'\n',encoding='utf-8')
     (out/'sources.sha256').write_text(''.join(h+'  '+f+'\n' for f,h in inputs.items()),encoding='utf-8')

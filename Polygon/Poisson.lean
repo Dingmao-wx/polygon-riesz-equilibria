@@ -8,7 +8,7 @@ open Real Finset
 namespace Polygon
 
 /-- Discrete Fourier cancellation for nonconstant frequencies. -/
-private lemma filter_modes {n : ℕ} (hn : 0 < n) (w : ℂ) (hw : IsPrimitiveRoot w n)
+lemma filter_modes {n : ℕ} (hn : 0 < n) (w : ℂ) (hw : IsPrimitiveRoot w n)
     (k : ℕ) (hk : k < n) (hk0 : k ≠ 0) :
     ∑ j ∈ range n, (w ^ j) ^ k = 0 := by
   have hne := ((IsPrimitiveRoot.iff hn).mp hw).2 k (Nat.pos_of_ne_zero hk0) hk
@@ -18,7 +18,7 @@ private lemma filter_modes {n : ℕ} (hn : 0 < n) (w : ℂ) (hw : IsPrimitiveRoo
   rw [geom_sum_eq hne, hpow, sub_self, zero_div]
 
 /-- Resolvent sum, via finite geometric series. -/
-private lemma resolvent {n : ℕ} (hn : 0 < n) (w : ℂ) (hw : IsPrimitiveRoot w n)
+lemma resolvent {n : ℕ} (hn : 0 < n) (w : ℂ) (hw : IsPrimitiveRoot w n)
     (z : ℂ) (hz : z ^ n ≠ 1) :
     ∑ j ∈ range n, (1 : ℂ) / (z * w ^ j - 1) = n / (z ^ n - 1) := by
   apply (eq_div_iff (sub_ne_zero.mpr hz)).2
@@ -40,9 +40,9 @@ private lemma resolvent {n : ℕ} (hn : 0 < n) (w : ℂ) (hw : IsPrimitiveRoot w
     rw [← Finset.mul_sum, filter_modes hn w hw k (Finset.mem_range.mp hk) hk0, mul_zero]
   · exact fun h => False.elim (h (Finset.mem_range.mpr hn))
 
-private def P (z : ℂ) := 1 + 2 * (1 / (z - 1))
+def P (z : ℂ) := 1 + 2 * (1 / (z - 1))
 
-private lemma filtered_P {n : ℕ} (hn : 0 < n) (w : ℂ) (hw : IsPrimitiveRoot w n)
+lemma filtered_P {n : ℕ} (hn : 0 < n) (w : ℂ) (hw : IsPrimitiveRoot w n)
     (z : ℂ) (hz : z ^ n ≠ 1) :
     ∑ j ∈ range n, P (z * w ^ j) = n * P (z ^ n) := by
   unfold P
@@ -50,22 +50,22 @@ private lemma filtered_P {n : ℕ} (hn : 0 < n) (w : ℂ) (hw : IsPrimitiveRoot 
   simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   ring
 
-private def Z (u θ : ℝ) := Complex.exp (↑u - ↑θ * Complex.I)
+def Z (u θ : ℝ) := Complex.exp (↑u - ↑θ * Complex.I)
 
-private lemma Z_real (u θ : ℝ) : (Z u θ).re = exp u * cos θ := by
+lemma Z_real (u θ : ℝ) : (Z u θ).re = exp u * cos θ := by
   simp [Z, Complex.exp_re]
 
-private lemma Z_norm (u θ : ℝ) : ‖Z u θ‖ = exp u := by
+lemma Z_norm (u θ : ℝ) : ‖Z u θ‖ = exp u := by
   simp [Z, Complex.norm_exp]
 
-private lemma norm_Z_sub (u θ : ℝ) :
+lemma norm_Z_sub (u θ : ℝ) :
     Complex.normSq (Z u θ - 1) = 2 * exp u * (cosh u - cos θ) := by
   rw [Complex.normSq_sub, Complex.normSq_eq_norm_sq, Z_norm]
   simp only [Complex.normSq_one, map_one, mul_one, Z_real, cosh_eq, exp_neg]
   field_simp
   ring
 
-private lemma P_real (u θ : ℝ) (hu : 0 < u) :
+lemma P_real (u θ : ℝ) (hu : 0 < u) :
     (P (Z u θ)).re = sinh u / (cosh u - cos θ) := by
   have hd : 0 < cosh u - cos θ :=
     sub_pos.mpr ((Real.cos_le_one θ).trans_lt (Real.one_lt_cosh.mpr hu.ne'))
@@ -79,7 +79,7 @@ private lemma P_real (u θ : ℝ) (hu : 0 < u) :
   field_simp
   ring
 
-private lemma Z_pow (u θ : ℝ) (n : ℕ) :
+lemma Z_pow (u θ : ℝ) (n : ℕ) :
     Z u θ ^ n = Z (n*u) (n*θ) := by
   unfold Z
   rw [← Complex.exp_nat_mul]
@@ -87,7 +87,7 @@ private lemma Z_pow (u θ : ℝ) (n : ℕ) :
   congr 1
   ring
 
-private lemma Z_shift (u θ : ℝ) (n j : ℕ) :
+lemma Z_shift (u θ : ℝ) (n j : ℕ) :
     Z u θ * Complex.exp (2 * π * Complex.I / n) ^ j = Z u (θ - angle n j) := by
   unfold Z angle
   rw [← Complex.exp_nat_mul, ← Complex.exp_add]

@@ -1,6 +1,6 @@
 # Critical points of the Riesz potential of a regular polygon
 
-[Anonymous manuscript (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Main Lean theorem](Riesz.lean) · [Verification report](audit/verification.txt)
+[Anonymous manuscript (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Main Lean theorem](Polygon/Manuscript.lean) · [Paper-to-code map](paper/FORMALIZATION.md) · [Verification report](audit/verification.txt)
 
 Place equal positive charges at the vertices $v_0,\ldots,v_{n-1}$ of a regular polygon in three dimensions. For $n\ge 3$ and $0<\beta\le 1$, consider the potential away from the vertices
 
@@ -8,7 +8,7 @@ $$
 V_\beta(p) = \sum_{j=0}^{n-1} |p-v_j|^{-2\beta}.
 $$
 
-**There are exactly $n+1$ critical points.** One is the center. Each open segment from the center to an edge midpoint contains exactly one more. All are nondegenerate. The case $\beta=1/2$ gives the electric field zeros for the Coulomb kernel.
+**There are exactly $n+1$ critical points.** One is the center. Each open segment from the center to an edge midpoint contains exactly one more. All are nondegenerate. In three dimensions the center has Morse index one and the other critical points have index two. The case $\beta=1/2$ gives the electric field zeros for the Coulomb kernel.
 
 [Baker (1984)](https://doi.org/10.1119/1.13703) stated the Coulomb count and used a change of sign to show existence. [Bilogliadov (2015)](https://doi.org/10.1007/s40315-015-0115-1) proved localization and obtained the exact count in a neighborhood of $\beta=1$ for fixed $n$, as well as several special cases. The manuscript treats the whole range $0<\beta\le1$ for every $n\ge3$.
 
@@ -20,13 +20,14 @@ The Poisson kernel reduces the problem to a single apothem. In logarithmic radiu
 | --- | --- |
 | Coulomb field of the unit polygon, `Polygon.coulomb_polygon` | [Polygon.lean](Polygon.lean) |
 | Coulomb field after a similarity, `Polygon.placed_polygon` | [Polygon/Similarity.lean](Polygon/Similarity.lean) |
+| Full Theorem 1.1, `Polygon.Riesz.manuscript_theorem` | [Manuscript](Polygon/Manuscript.lean) |
 | Riesz potential, `Polygon.Riesz.riesz_polygon` | [Riesz.lean](Riesz.lean) |
 | Geometric definitions and powers of squared distance | [Space](Polygon/Space.lean), [General](Polygon/General.lean) |
-| Lemma 3.1 for the power kernel | [GAbel](Polygon/GAbel.lean) |
+| Lemma 3.1 for any positive nonincreasing kernel | [GAbel](Polygon/GAbel.lean) |
 | Lemma 4.1 and the sign implication (4.3) | [Ratio](Polygon/Ratio.lean), [GSign](Polygon/GSign.lean) |
 | Derivatives and nondegeneracy | [Gradient](Polygon/Gradient.lean), [Riesz](Riesz.lean) |
 
-The Riesz theorem excludes the sources and uses the Fréchet derivative of the actual potential on triples of reals. It proves that the derivative is differentiable and that the Hessian, viewed as a linear map to the dual space, is injective at each critical point. The manuscript additionally computes the Morse indices. This last computation and the general-kernel version of Lemma 3.1 are outside the Lean statements.
+The Riesz theorem excludes the sources and uses the Fréchet derivative of the actual potential on triples of reals. It proves that the derivative is differentiable and that the Hessian, viewed as a linear map to the dual space, is injective at each critical point. The [Morse index definition](Polygon/Inertia.lean) requires a negative definite subspace of the stated dimension and an upper bound for every such subspace. [Hessian.lean](Polygon/Hessian.lean) proves both bounds at every critical point. The [correspondence table](paper/FORMALIZATION.md) covers the numbered statements, equations and auxiliary estimates.
 
 ## Reproducing the verification
 
@@ -38,7 +39,7 @@ lake build Audit
 lake env lean Audit.lean
 ```
 
-[Audit.lean](Audit.lean) prints key definitions, checks the three theorem statements and runs `#print axioms` on each. The expected axiom list for each theorem is `[propext, Classical.choice, Quot.sound]`.
+[Audit.lean](Audit.lean) prints key definitions, checks 49 declarations and runs `#print axioms` on each. The expected axiom list for each theorem is `[propext, Classical.choice, Quot.sound]`.
 
 For a separate fresh build of the project modules, run the following after fetching the dependency cache. The script requires Python 3.10 or later and uses only the standard library.
 
@@ -46,7 +47,7 @@ For a separate fresh build of the project modules, run the following after fetch
 python verify.py --jobs 3
 ```
 
-[verify.py](verify.py) checks the Git revisions of the dependency checkouts, reuses their compiled libraries and builds all 45 project modules in a new directory under `tmp/`. It disables automatic implicit parameters, treats warnings as errors, checks the reported axioms and regenerates [the report](audit/verification.txt) and [SHA-256 checksums](audit/sources.sha256). The archived run used the script with `--lean` and `--packages` pointing to an existing installation and dependency tree. The dependency libraries themselves were not rebuilt. The report includes the platform string of the Lean executable.
+[verify.py](verify.py) checks the Git revisions of the dependency checkouts, reuses their compiled libraries and builds all 55 project modules in a new directory under `tmp/`. It disables automatic implicit parameters, treats warnings as errors, checks the reported axioms and regenerates [the report](audit/verification.txt) and [SHA-256 checksums](audit/sources.sha256). The archived run used the script with `--lean` and `--packages` pointing to an existing installation and dependency tree. The dependency libraries themselves were not rebuilt. The report includes the platform string of the Lean executable.
 
 ## Building the manuscript
 

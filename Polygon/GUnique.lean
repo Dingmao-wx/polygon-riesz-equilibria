@@ -24,7 +24,7 @@ private theorem radial_close {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n) (ε
   simp only [zero_add, hzero, sub_zero, smul_eq_mul] at h
   exact pos_of_mul_pos_right h (inv_pos.2 hr).le
 
-private theorem radial_end (b : ℝ) {n : ℕ} (hn : 3 ≤ n) {a : ℝ} (ha : a = cos (π/n))
+theorem radial_end (b : ℝ) {n : ℕ} (hn : 3 ≤ n) {a : ℝ} (ha : a = cos (π/n))
     (ha0 : 0 < a) (ha1 : a < 1) : radial b n (π/n) a < 0 := by
   have hle (j : ℕ) (hj : j ∈ range n) : c n (π/n) j ≤ a :=
     (mid_cos_le hn (mem_range.mp hj)).trans_eq ha.symm

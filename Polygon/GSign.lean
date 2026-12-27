@@ -12,13 +12,13 @@ noncomputable section
 open Real Set MeasureTheory
 namespace Polygon.Riesz
 
-private lemma pos_cosh_rep {x : ℝ} (hx : 1 < x) :
+lemma pos_cosh_rep {x : ℝ} (hx : 1 < x) :
     ∃ u : ℝ, 0 < u ∧ cosh u = x := by
   have hsq : 0 < x ^ 2 - 1 := by nlinarith
   refine ⟨arsinh (√(x^2-1)), arsinh_pos_iff.mpr (Real.sqrt_pos.mpr hsq), ?_⟩
   rw [cosh_arsinh, Real.sq_sqrt hsq.le, add_sub_cancel, Real.sqrt_sq (by linarith : 0 ≤ x)]
 
-private lemma R_inc {n : ℝ} (hn : 2 < n) : StrictMonoOn (R n) (Ioi 0) := by
+lemma R_inc {n : ℝ} (hn : 2 < n) : StrictMonoOn (R n) (Ioi 0) := by
   intro u hu v hv huv
   have hn0 : 0 < n := by linarith
   have hv' : 0 < v := hv
@@ -27,7 +27,7 @@ private lemma R_inc {n : ℝ} (hn : 2 < n) : StrictMonoOn (R n) (Ioi 0) := by
   exact lt_trans (mul_lt_mul_of_pos_left (ratio_strictMonoOn hn hu hv huv) h)
     (mul_lt_mul_of_pos_right (coth_incr hn hu hv huv) (ratio_pos hn hv))
 
-private lemma Q_step {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n) {x y : ℝ} (hx : 1 < x) (hxy : x < y)
+lemma Q_step {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n) {x y : ℝ} (hx : 1 < x) (hxy : x < y)
     (hy : Q b n (π/n) y ≤ 0) : Q b n (π/n) x < Q b n (π/n) y := by
   obtain ⟨u, hu, rfl⟩ := pos_cosh_rep hx
   obtain ⟨v, hv, rfl⟩ := pos_cosh_rep (hx.trans hxy)

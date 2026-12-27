@@ -2,13 +2,16 @@ Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
 Project modules built from source with -DautoImplicit=false -DwarningAsError=true.
 Dependencies: existing compiled libraries; git revisions matched lake-manifest.json.
 No preexisting project oleans in LEAN_PATH.
-45 modules passed.
+55 modules passed.
+49 axiom reports checked.
 Audit OK
 Polygon OK
 Polygon.Abel OK
 Polygon.Angles OK
 Polygon.Angular OK
 Polygon.Base OK
+Polygon.Bounds OK
+Polygon.Fourier OK
 Polygon.GAbel OK
 Polygon.GAngular OK
 Polygon.GCount OK
@@ -24,16 +27,24 @@ Polygon.GWDeriv OK
 Polygon.General OK
 Polygon.Gradient OK
 Polygon.HMono OK
+Polygon.Hessian OK
 Polygon.Hyper OK
+Polygon.Inertia OK
 Polygon.Inside OK
 Polygon.JPolar OK
 Polygon.Link OK
+Polygon.LocalAnalysis OK
+Polygon.Manuscript OK
 Polygon.Moments OK
 Polygon.Normal OK
+Polygon.Operator OK
 Polygon.Period OK
 Polygon.Plane OK
 Polygon.Poisson OK
 Polygon.PoissonSign OK
+Polygon.PolarSigns OK
+Polygon.Profile OK
+Polygon.ProfileDecay OK
 Polygon.Project OK
 Polygon.Radial OK
 Polygon.Ratio OK
@@ -61,6 +72,16 @@ def Polygon.Riesz.potential : ℝ → ℕ → Polygon.Point → ℝ :=
 fun b n p => ∑ j ∈ Finset.range n, Polygon.distSq p (Polygon.vertex n j) ^ (-b)
 def Polygon.Riesz.Critical : ℝ → ℕ → Polygon.Point → Prop :=
 fun b n p => (∀ j < n, p ≠ Polygon.vertex n j) ∧ fderiv ℝ (Polygon.Riesz.potential b n) p = 0
+def Polygon.Riesz.negativeOn : Polygon.Riesz.Form → Submodule ℝ Polygon.Point → Prop :=
+fun H S => ∀ v ∈ S, v ≠ 0 → (H v) v < 0
+def Polygon.Riesz.HasMorseIndex : Polygon.Riesz.Form → ℕ → Prop :=
+fun H i =>
+  (∃ S, Polygon.Riesz.negativeOn H S ∧ Module.finrank ℝ ↥S = i) ∧
+    ∀ (S : Submodule ℝ Polygon.Point), Polygon.Riesz.negativeOn H S → Module.finrank ℝ ↥S ≤ i
+def Polygon.Riesz.abel : ℝ → (ℝ → ℝ) → ℝ → ℝ :=
+fun b f x => if b = 1 then f x else (∫ (t : ℝ) in Set.Ioi 0, t ^ (-b) * f (x + t)) / Polygon.Riesz.C b
+def Polygon.Riesz.op : ℝ → (ℝ → ℝ) → ℝ → ℝ :=
+fun b f x => (x ^ 2 - 1) * deriv (deriv f) x + x * deriv f x - b ^ 2 * f x
 Polygon.coulomb_polygon (n : ℕ) (hn : 3 ≤ n) :
   Polygon.ZeroAt n 0 ∧
     (Polygon.zeros n).Finite ∧
@@ -100,8 +121,200 @@ Polygon.Riesz.riesz_polygon (n : ℕ) (hn : 3 ≤ n) (b : ℝ) (hb : 0 < b) (hb1
                 DifferentiableAt ℝ (Polygon.Riesz.potential b n) p ∧
                   DifferentiableAt ℝ (fderiv ℝ (Polygon.Riesz.potential b n)) p ∧
                     Function.Injective ⇑(fderiv ℝ (fderiv ℝ (Polygon.Riesz.potential b n)) p)
+Polygon.Riesz.manuscript_theorem (n : ℕ) (hn : 3 ≤ n) (b : ℝ) (hb : 0 < b) (hb1 : b ≤ 1) :
+  Polygon.Riesz.Critical b n 0 ∧
+    {p | Polygon.Riesz.Critical b n p}.Finite ∧
+      {p | Polygon.Riesz.Critical b n p}.ncard = n + 1 ∧
+        (∀ j < n,
+            ∃! p,
+              p ∈ openSegment ℝ 0 ((1 / 2) • (Polygon.vertex n j + Polygon.vertex n ((j + 1) % n))) ∧
+                Polygon.Riesz.Critical b n p) ∧
+          (∀ (p : Polygon.Point),
+              Polygon.Riesz.Critical b n p →
+                p = 0 ∨
+                  ∃ j < n, p ∈ openSegment ℝ 0 ((1 / 2) • (Polygon.vertex n j + Polygon.vertex n ((j + 1) % n)))) ∧
+            ∀ (p : Polygon.Point),
+              Polygon.Riesz.Critical b n p →
+                DifferentiableAt ℝ (Polygon.Riesz.potential b n) p ∧
+                  DifferentiableAt ℝ (fderiv ℝ (Polygon.Riesz.potential b n)) p ∧
+                    Function.Injective ⇑(fderiv ℝ (fderiv ℝ (Polygon.Riesz.potential b n)) p) ∧
+                      Polygon.Riesz.HasMorseIndex (fderiv ℝ (fderiv ℝ (Polygon.Riesz.potential b n)) p)
+                        (if p = 0 then 1 else 2)
+Polygon.Riesz.coulomb_gradient {n : ℕ} {p : Polygon.Point} (hp : ∀ j < n, p ≠ Polygon.vertex n j) :
+  fderiv ℝ (Polygon.Riesz.potential (1 / 2) n) p = -Polygon.Riesz.dual (Polygon.field n p)
+Polygon.Riesz.barycenter {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n) {p : Polygon.Point}
+  (hp : Polygon.Riesz.Critical b n p) :
+  let w := fun j => Polygon.distSq p (Polygon.vertex n j) ^ (-b - 1);
+  (∀ j < n, 0 < w j) ∧
+    0 < ∑ j ∈ Finset.range n, w j ∧ p = (∑ j ∈ Finset.range n, w j)⁻¹ • ∑ j ∈ Finset.range n, w j • Polygon.vertex n j
+Polygon.Riesz.polygon_interior {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) {n : ℕ} (hn : 3 ≤ n) {p : Polygon.Point}
+  (hp : Polygon.Riesz.Critical b n p) :
+  p.2.2 = 0 ∧ ∀ j < n, (Polygon.Riesz.dual p) (Polygon.ray (Polygon.mid n j) 1) < Polygon.apothem n
+Polygon.Riesz.normal_stationary (b : ℝ) (n : ℕ) {p : Polygon.Point} (hz : p.2.2 = 0)
+  (hp : ∀ j < n, p ≠ Polygon.vertex n j) : (fderiv ℝ (Polygon.Riesz.potential b n) p) Polygon.Riesz.vertical = 0
+Polygon.Riesz.polar_change (b : ℝ) (n : ℕ) (θ u : ℝ) :
+  Polygon.Riesz.pot b n θ (Real.exp (-u)) = (2 * Real.exp (-u)) ^ (-b) * Polygon.Riesz.F b n θ (Real.cosh u)
+Polygon.Riesz.abel_moments {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) {x z : ℝ} (hx : 1 < x) (hz : z ≤ 1) :
+  Polygon.Riesz.abel b (fun y => 1 / (y - z)) x = (x - z) ^ (-b) ∧
+    Polygon.Riesz.abel b (fun y => 1 / (y - z) ^ 2) x = b * (x - z) ^ (-b - 1) ∧
+      Polygon.Riesz.abel b (fun y => 1 / (y - z) ^ 3) x = b * (b + 1) / 2 * (x - z) ^ (-b - 2)
+Polygon.Riesz.F_abel {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) (n : ℕ) (θ : ℝ) {x : ℝ} (hx : 1 < x) :
+  Polygon.Riesz.F b n θ x = Polygon.Riesz.abel b (Polygon.g n θ) x
+Polygon.poisson_series {n : ℕ} (hn : 3 ≤ n) (θ : ℝ) {u : ℝ} (hu : 0 < u) :
+  let a := fun k => Real.exp (-↑(k + 1) * (↑n * u)) * Real.cos (↑(k + 1) * (↑n * θ));
+  (Summable fun k => |a k|) ∧ Polygon.g n θ (Real.cosh u) = ↑n / Real.sinh u * (1 + 2 * ∑' (k : ℕ), a k)
+Polygon.g_formula {n : ℕ} (hn : 3 ≤ n) (θ u : ℝ) (hu : 0 < u) :
+  Polygon.g n θ (Real.cosh u) = ↑n * Real.sinh (↑n * u) / (Real.sinh u * (Real.cosh (↑n * u) - Real.cos (↑n * θ)))
+Polygon.vertex_product {n : ℕ} (hn : 3 ≤ n) (r : ℝ) : ∏ j ∈ Finset.range n, Polygon.D n 0 r j = (1 - r ^ n) ^ 2
+Polygon.vertex_log_derivative {n : ℕ} (hn : 3 ≤ n) {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
+  ∑ j ∈ Finset.range n, (Polygon.c n 0 j - r) / Polygon.D n 0 r j = ↑n * r ^ (n - 1) / (1 - r ^ n)
+Polygon.Riesz.angular_representation {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) {n : ℕ} (hn : 3 ≤ n) {r : ℝ} (hr : 0 < r)
+  (hr1 : r < 1) :
+  ∃ H, (∀ (θ : ℝ), Polygon.Riesz.pot b n θ r = H (Real.cos (↑n * θ))) ∧ ∀ w ∈ Set.Icc (-1) 1, 0 < deriv H w
+Polygon.Riesz.profile_decay {n : ℕ} (hn : 3 ≤ n) {x w : ℝ} (hx : 2 ≤ x) (hw : w ≤ 1) :
+  0 < deriv (Polygon.Riesz.profile n x) w ∧ deriv (Polygon.Riesz.profile n x) w ≤ 8 * ↑n / x ^ (n + 1)
+Polygon.Riesz.angular_lemma {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) {n : ℕ} (hn : 3 ≤ n) {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
+  (∀ (θ : ℝ), deriv (fun t => Polygon.Riesz.pot b n t r) θ = 0 ↔ Real.sin (↑n * θ) = 0) ∧
+    (∀ (j : ℕ), 0 < deriv (Polygon.Riesz.pot b n (Polygon.angle n j)) r) ∧
+      ∀ (j : ℕ), 0 < deriv (deriv fun t => Polygon.Riesz.pot b n t r) (Polygon.mid n j)
+Polygon.Riesz.center_expansion (b : ℝ) {n : ℕ} (hn : 3 ≤ n) (θ : ℝ) :
+  ∃ K, 0 ≤ K ∧ ∀ r ∈ Set.Icc 0 (1 / 2), |Polygon.Riesz.pot b n θ r - (↑n + ↑n * b ^ 2 * r ^ 2)| ≤ K * r ^ 3
+Polygon.Riesz.near_center {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n) (θ : ℝ) :
+  ∀ᶠ (r : ℝ) in nhdsWithin 0 (Set.Ioi 0), 0 < deriv (Polygon.Riesz.pot b n θ) r
+Polygon.Riesz.midpoint_deriv {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n) :
+  deriv (Polygon.Riesz.pot b n (Real.pi / ↑n)) (Polygon.apothem n) < 0
+Polygon.Riesz.transfer_kernel {k : ℝ → ℝ} (hk : ∀ (t : ℝ), 0 < t → 0 < k t) (hm : AntitoneOn k (Set.Ioi 0)) {q : ℝ → ℝ}
+  (hi : ∀ (z : ℝ), 1 < z → MeasureTheory.IntegrableOn (fun t => k t * q (z + t)) (Set.Ioi 0) MeasureTheory.volume)
+  (hs : ∀ {x y : ℝ}, 1 < x → x < y → q y ≤ 0 → q x < q y) {x y : ℝ} (hx : 1 < x) (hxy : x < y)
+  (h : 0 ≤ ∫ (t : ℝ) in Set.Ioi 0, k t * q (x + t)) : 0 < ∫ (t : ℝ) in Set.Ioi 0, k t * q (y + t)
+Polygon.Riesz.U_pot (b : ℝ) (n : ℕ) :
+  Polygon.Riesz.U b n = fun u => 2 ^ b * Polygon.Riesz.pot b n (Real.pi / ↑n) (Real.exp (-u))
+Polygon.Riesz.W_radial (b : ℝ) {n : ℕ} {u : ℝ} (hu : 0 < u) :
+  Polygon.Riesz.W b n u =
+    -(2 ^ b * Real.exp (-2 * b * u) * (2 * b) * Real.exp (-u)) * Polygon.Riesz.radial b n (Real.pi / ↑n) (Real.exp (-u))
+Polygon.Riesz.W_operator (b : ℝ) (n : ℕ) {u : ℝ} (hu : 0 < u) :
+  deriv (Polygon.Riesz.W b n) u =
+    Real.exp (-(b * u)) * Polygon.Riesz.op b (Polygon.Riesz.F b n (Real.pi / ↑n)) (Real.cosh u)
+Polygon.Riesz.operator_abel {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) (n : ℕ) {x : ℝ} (hx : 1 < x) :
+  Polygon.Riesz.op b (Polygon.Riesz.F b n (Real.pi / ↑n)) x =
+    Polygon.Riesz.abel b (Polygon.Riesz.Q b n (Real.pi / ↑n)) x
+Polygon.Riesz.Q_operator (b : ℝ) (n : ℕ) (θ : ℝ) {x : ℝ} (hx : 1 < x) :
+  Polygon.Riesz.Q b n θ x =
+    (x ^ 2 - 1) * deriv (deriv (Polygon.g n θ)) x + (3 - 2 * b) * x * deriv (Polygon.g n θ) x +
+      (1 - 2 * b) * Polygon.g n θ x
+Polygon.Riesz.Q_decay {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) (n : ℕ) (θ : ℝ) {x : ℝ} (hx : 2 ≤ x) :
+  |Polygon.Riesz.Q b n θ x| ≤ 20 * ↑n / x ^ 2
+Polygon.Riesz.Q_formula (b : ℝ) {n : ℕ} (hn : 3 ≤ n)
+  (hg : ∀ (u : ℝ), 0 < u → Polygon.g n (Real.pi / ↑n) (Real.cosh u) = ↑n * Real.tanh (↑n * u / 2) / Real.sinh u) {u : ℝ}
+  (hu : 0 < u) :
+  Polygon.Riesz.Q b n (Real.pi / ↑n) (Real.cosh u) = ↑n * Polygon.A (↑n) u * (2 * b * Polygon.R (↑n) u - 1)
+Polygon.hyperbolic_quotient {n u : ℝ} (hn : 0 < n) (hu : 0 < u) :
+  let h := fun v => Real.tanh (n * v / 2);
+  deriv h u / h u = n / Real.sinh (n * u) ∧
+    -deriv (deriv h) u = n ^ 2 * h u / (1 + Real.cosh (n * u)) ∧
+      Polygon.A n u = -deriv (deriv h) u / Real.sinh u ∧
+        Polygon.R n u = (h u - Real.sinh u * Real.cosh u * deriv h u) / (-deriv (deriv h) u * Real.sinh u ^ 2)
+Polygon.a_decr {n : ℝ} (hn : 2 < n) :
+  StrictAntiOn (fun u => n ^ 2 * Real.tanh (n * u / 2) / ((1 + Real.cosh (n * u)) * Real.sinh u)) (Set.Ioi 0)
+Polygon.ratio_pos {n u : ℝ} (hn : 2 < n) (hu : 0 < u) :
+  0 < (Real.sinh (n * u) - n / 2 * Real.sinh (2 * u)) / (u * Real.sinh u ^ 2)
+Polygon.ratio_strictMonoOn {n : ℝ} (hn : 2 < n) :
+  StrictMonoOn (fun u => (Real.sinh (n * u) - n / 2 * Real.sinh (2 * u)) / (u * Real.sinh u ^ 2)) (Set.Ioi 0)
+Polygon.Riesz.R_inc {n : ℝ} (hn : 2 < n) : StrictMonoOn (Polygon.R n) (Set.Ioi 0)
+Polygon.Riesz.Q_step {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n) {x y : ℝ} (hx : 1 < x) (hxy : x < y)
+  (hy : Polygon.Riesz.Q b n (Real.pi / ↑n) y ≤ 0) :
+  Polygon.Riesz.Q b n (Real.pi / ↑n) x < Polygon.Riesz.Q b n (Real.pi / ↑n) y
+Polygon.Riesz.W_sign {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) {n : ℕ} (hn : 3 ≤ n) (x y : ℝ) (hx : 0 < x) (hxy : x < y)
+  (h : 0 ≤ deriv (Polygon.Riesz.W b n) x) : 0 < deriv (Polygon.Riesz.W b n) y
+Polygon.Riesz.W_negative_tail {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n) :
+  ∀ᶠ (u : ℝ) in Filter.atTop, Polygon.Riesz.W b n u < 0
+Polygon.Riesz.W_root_neg {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n)
+  (hd : DifferentiableOn ℝ (Polygon.Riesz.W b n) (Set.Ioi 0))
+  (hs : ∀ (x y : ℝ), 0 < x → x < y → 0 ≤ deriv (Polygon.Riesz.W b n) x → 0 < deriv (Polygon.Riesz.W b n) y) {u : ℝ}
+  (hu : 0 < u) (hz : Polygon.Riesz.W b n u = 0) : deriv (Polygon.Riesz.W b n) u < 0
+Polygon.Riesz.stationary_W_deriv {b : ℝ} {n j : ℕ} (hn : 3 ≤ n) {r : ℝ} (hr : 0 < r) (hr1 : r < 1)
+  (hz : Polygon.Riesz.radial b n (Polygon.mid n j) r = 0) :
+  deriv (Polygon.Riesz.W b n) (-Real.log r) =
+    2 ^ b * Real.exp (-2 * b * -Real.log r) * r ^ 2 * deriv (deriv (Polygon.Riesz.pot b n (Polygon.mid n j))) r
+Polygon.Riesz.apothem_radial_neg {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) {n j : ℕ} (hn : 3 ≤ n) {r : ℝ} (hr : 0 < r)
+  (hr1 : r < 1) (hz : Polygon.Riesz.radial b n (Polygon.mid n j) r = 0) :
+  deriv (deriv (Polygon.Riesz.pot b n (Polygon.mid n j))) r < 0
+Polygon.Riesz.hess_symm {b : ℝ} {n : ℕ} {p : Polygon.Point} (hp : Polygon.Riesz.ZeroAt b n p) (v w : Polygon.Point) :
+  ((Polygon.Riesz.Hess b n p) v) w = ((Polygon.Riesz.Hess b n p) w) v
+Polygon.Riesz.hess_radial {b : ℝ} {n : ℕ} {θ r : ℝ} (hr : -1 < r) (hr1 : r < 1)
+  (hp : Polygon.Riesz.ZeroAt b n (Polygon.ray θ r)) :
+  ((Polygon.Riesz.Hess b n (Polygon.ray θ r)) (Polygon.ray θ 1)) (Polygon.ray θ 1) =
+    deriv (deriv (Polygon.Riesz.pot b n θ)) r
+Polygon.Riesz.hess_unit_angle {b : ℝ} {n : ℕ} {θ r : ℝ} (hr : 0 < r) (hr1 : r < 1)
+  (hp : Polygon.Riesz.ZeroAt b n (Polygon.ray θ r)) :
+  ((Polygon.Riesz.Hess b n (Polygon.ray θ r)) (Polygon.Riesz.tangent θ 1)) (Polygon.Riesz.tangent θ 1) =
+    deriv (deriv fun t => Polygon.Riesz.pot b n t r) θ / r ^ 2
+Polygon.Riesz.hess_cross {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) {n j : ℕ} (hn : 3 ≤ n) {r : ℝ} (hr : 0 < r) (hr1 : r < 1)
+  (hp : Polygon.Riesz.ZeroAt b n (Polygon.ray (Polygon.mid n j) r)) :
+  ((Polygon.Riesz.Hess b n (Polygon.ray (Polygon.mid n j) r)) (Polygon.ray (Polygon.mid n j) 1))
+      (Polygon.Riesz.tangent (Polygon.mid n j) 1) =
+    0
+Polygon.Riesz.hess_vertical {b : ℝ} {n : ℕ} (hn : 3 ≤ n) {p : Polygon.Point} (hp : Polygon.Riesz.ZeroAt b n p)
+  (v : Polygon.Point) :
+  ((Polygon.Riesz.Hess b n p) v) Polygon.Riesz.vertical =
+    (-2 * b * ∑ j ∈ Finset.range n, Polygon.distSq p (Polygon.vertex n j) ^ (-b - 1)) * v.2.2
+Polygon.Riesz.center_quadratic (b : ℝ) {n : ℕ} (hn : 3 ≤ n) (v : Polygon.Point) :
+  ((Polygon.Riesz.Hess b n 0) v) v = 2 * ↑n * b ^ 2 * (v.1 ^ 2 + v.2.1 ^ 2) - 2 * ↑n * b * v.2.2 ^ 2
+Polygon.Riesz.center_index {b : ℝ} (hb : 0 < b) {n : ℕ} (hn : 3 ≤ n) :
+  Polygon.Riesz.HasMorseIndex (Polygon.Riesz.Hess b n 0) 1
+Polygon.Riesz.apothem_index {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) {n j : ℕ} (hn : 3 ≤ n) {r : ℝ} (hr : 0 < r) (hr1 : r < 1)
+  (hp : Polygon.Riesz.ZeroAt b n (Polygon.ray (Polygon.mid n j) r)) :
+  Polygon.Riesz.HasMorseIndex (Polygon.Riesz.Hess b n (Polygon.ray (Polygon.mid n j) r)) 2
+Polygon.Riesz.morse_index {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) {n : ℕ} (hn : 3 ≤ n) {p : Polygon.Point}
+  (hp : Polygon.Riesz.Critical b n p) : Polygon.Riesz.HasMorseIndex (Polygon.Riesz.Hess b n p) (if p = 0 then 1 else 2)
 'Polygon.coulomb_polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Polygon.placed_polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Polygon.Riesz.riesz_polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.manuscript_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.coulomb_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.barycenter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.polygon_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.normal_stationary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.polar_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.abel_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.F_abel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.poisson_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.g_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.vertex_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.vertex_log_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.angular_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.profile_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.angular_lemma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.center_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.near_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.midpoint_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.transfer_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.U_pot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.W_radial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.W_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.operator_abel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.Q_operator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.Q_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.Q_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.hyperbolic_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.a_decr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.ratio_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.ratio_strictMonoOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.R_inc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.Q_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.W_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.W_negative_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.W_root_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.stationary_W_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.apothem_radial_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.hess_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.hess_radial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.hess_unit_angle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.hess_cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.hess_vertical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.center_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.center_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.apothem_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Polygon.Riesz.morse_index' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 PASS

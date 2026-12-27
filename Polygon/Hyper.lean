@@ -131,4 +131,34 @@ theorem Q_formula {n : ℕ} (hn : 3 ≤ n)
   exact mul_left_cancel₀ (Real.sinh_pos_iff.mpr hu).ne' h
 
 
+
+/-- Derivative formulas in the notation h(u) = tanh(nu/2) from Section 4. -/
+theorem hyperbolic_quotient {n u : ℝ} (hn : 0 < n) (hu : 0 < u) :
+    let h := fun v : ℝ => tanh (n*v/2)
+    deriv h u / h u = n / sinh (n*u) ∧
+    -deriv (deriv h) u = n^2*h u / (1+cosh (n*u)) ∧
+    A n u = -deriv (deriv h) u / sinh u ∧
+    R n u = (h u - sinh u*cosh u*deriv h u) /
+      (-deriv (deriv h) u * (sinh u)^2) := by
+  let h := fun v : ℝ => tanh (n*v/2)
+  have hd : deriv h = fun v => n / (1+cosh (n*v)) :=
+    funext fun v => (h_d n v).deriv
+  have hs := Real.sinh_pos_iff.mpr hu
+  have hc := Real.cosh_pos (n*u/2)
+  have hz := Real.sinh_pos_iff.mpr (by positivity : 0 < n*u/2)
+  dsimp only
+  unfold h at hd
+  rw [hd,(h_dd n u).deriv]
+  dsimp only
+  refine ⟨?_,by ring,?_,?_⟩
+  · rw [one_add_cosh_half,sinh_half (n*u),tanh_eq_sinh_div_cosh]
+    field_simp; ring
+  · unfold A
+    simp only [div_eq_mul_inv,mul_inv_rev]
+    ring
+  · unfold R
+    rw [one_add_cosh_half,sinh_half (n*u),sinh_two_mul u,tanh_eq_sinh_div_cosh]
+    field_simp
+    ring
+
 end Polygon

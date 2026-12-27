@@ -6,7 +6,7 @@ noncomputable section
 open Finset
 namespace Polygon.Riesz
 
-private lemma normal_distSq_pos {p q : Point} (hp : p ≠ q) :
+lemma normal_distSq_pos {p q : Point} (hp : p ≠ q) :
     0 < distSq p q := by
   unfold distSq
   by_contra! h
@@ -35,9 +35,10 @@ theorem field_diff (b : ℝ) (n : ℕ) {p : Point} (hp : ∀ j < n, p ≠ vertex
 
 /-- On the plane the normal component of the differential of the field is
 the normal projection multiplied by a strictly positive sum of weights. -/
-theorem kernel_planar {b : ℝ} {n : ℕ} (hn : 3 ≤ n) {p v : Point} (hp : ZeroAt b n p)
-    (hz : p.2.2 = 0) (hv : fderiv ℝ (field b n) p v = 0) :
-    v.2.2 = 0 := by
+theorem normal_component {b : ℝ} {n : ℕ} (hn : 3 ≤ n) {p v : Point} (hp : ZeroAt b n p)
+    (hz : p.2.2 = 0) :
+    let w := ∑ j ∈ range n, distSq p (vertex n j) ^ (-b-1)
+    0 < w ∧ (fderiv ℝ (field b n) p v).2.2 = w * v.2.2 := by
   let w (x : Point) := ∑ j ∈ range n, distSq x (vertex n j) ^ (-b-1)
   have hw : 0 < w p := by
     apply sum_pos _ ⟨0, mem_range.mpr (by omega)⟩
@@ -56,7 +57,14 @@ theorem kernel_planar {b : ℝ} {n : ℕ} (hn : 3 ≤ n) {p v : Point} (hp : Zer
   rw [hf] at h1
   have h := DFunLike.congr_fun (h1.unique (hd.hasFDerivAt.mul z.hasFDerivAt)) v
   change (fderiv ℝ (field b n) p v).2.2 = w p * v.2.2 + p.2.2 * fderiv ℝ w p v at h
-  rw [hv, hz, zero_mul, add_zero] at h
+  rw [hz, zero_mul, add_zero] at h
+  exact ⟨hw,h⟩
+
+theorem kernel_planar {b : ℝ} {n : ℕ} (hn : 3 ≤ n) {p v : Point} (hp : ZeroAt b n p)
+    (hz : p.2.2 = 0) (hv : fderiv ℝ (field b n) p v = 0) :
+    v.2.2 = 0 := by
+  obtain ⟨hw,h⟩ := normal_component (v := v) hn hp hz
+  rw [hv] at h
   exact (mul_eq_zero.mp h.symm).resolve_left hw.ne'
 
 end Polygon.Riesz

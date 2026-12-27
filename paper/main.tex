@@ -41,8 +41,7 @@ result near $\beta=1$ to the full interval on its left.
 For $0<\beta<1$ a second-order differential operator in logarithmic
 radius reduces uniqueness to a sign property of an Abel integral.
 The rational function being integrated increases wherever it is
-nonpositive. This forces the radial derivative to change sign exactly once. The counting and nondegeneracy statements have
-also been formalized in Lean~4.
+nonpositive. This forces the radial derivative to change sign exactly once. All conclusions, including the Morse indices, are formalized in Lean~4.
 \end{abstract}
 \maketitle
 
@@ -405,32 +404,35 @@ stated indices.
 \section{Formal verification}\label{sec:lean}
 
 The formalization uses Lean~4 and mathlib~\cite{Lean,Mathlib}.
-In \texttt{Riesz.lean}, the main theorem
-\texttt{Polygon.Riesz.riesz\_polygon} quantifies
-over all integers $n\ge3$ and all real $0<\beta\le1$. It excludes the
-sources from the domain, defines criticality by vanishing of the
-Fr\'echet derivative in three dimensions, and proves the count, location
-and uniqueness assertions of Theorem~\ref{thm:main}. It also proves
-differentiability of the derivative at each critical point and injectivity
-of the second derivative as a map into the dual space. The Morse indices
-are computed in the proof above and are outside the formal statement.
+Theorem~\ref{thm:main} corresponds to the declaration
+\texttt{Polygon.Riesz.manuscript\_theorem} in the file
+\texttt{Polygon/Manuscript.lean}. It quantifies over all
+$n\ge3$ and all real $0<\beta\le1$. A critical point is required to
+lie off the sources and to have vanishing Fr\'echet derivative in
+three dimensions. At every such point the derivative is differentiable,
+and the second derivative is injective as a map into the dual space.
 
-The proof uses the power kernel case of Lemma~\ref{lem:transfer} in
-\texttt{Polygon/GAbel.lean} and the quotient inequality of
-Lemma~\ref{lem:H} in \texttt{Polygon/Ratio.lean}.
-The implication~\eqref{eq:Wsign} appears as
-\texttt{W\_sign} in \texttt{Polygon/GSign.lean}. The field of Coulomb
-charges is also treated directly. The theorem
-\texttt{Polygon.coulomb\_polygon} covers the unit polygon. Its extension
-\texttt{Polygon.placed\_polygon} allows a similarity and multiplication
-of the field by a positive constant.
+The Morse index in \texttt{Polygon/Inertia.lean} is characterized by
+two assertions. A negative definite subspace of the specified dimension
+exists, and every negative definite subspace has dimension at most that
+number. At the center the vertical projection is injective on any such
+subspace. At a noncentral point the radial and vertical directions span
+a negative definite plane, while the tangent direction rules out index
+three. These arguments use the Hessian of~\eqref{eq:potential}.
+
+The proof of Lemma~\ref{lem:transfer} in \texttt{Polygon/GAbel.lean}
+allows any positive nonincreasing kernel with the required
+integrability. Proposition~\ref{prop:Q} appears in
+\texttt{Polygon/Operator.lean} and Lemma~\ref{lem:H} in
+\texttt{Polygon/Ratio.lean}. The Coulomb field is also treated directly,
+including the change of scale and location in Corollary~\ref{cor:coulomb}.
 
 \subsection*{Code availability}
-The supplementary files include all project sources, a dependency
-lockfile, and the script \texttt{verify.py}. Rebuilding the 45 modules
-with Lean~4.19.0 and running \texttt{Audit.lean} reports only
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
-as axioms for each of the three main declarations.
+The accompanying sources include a dependency lockfile, a correspondence
+between the paper and the declarations, and the script \texttt{verify.py}.
+The audit rebuilds the 55 project modules under Lean~4.19.0 and checks
+49 declarations. Their reported axioms are confined to
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 \subsection*{Use of generative AI}
 OpenAI Codex assisted with developing the mathematical arguments,

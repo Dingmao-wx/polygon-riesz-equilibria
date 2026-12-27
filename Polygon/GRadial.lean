@@ -4,7 +4,7 @@ noncomputable section
 open Real Finset
 namespace Polygon.Riesz
 
-private theorem d_strict (n : ℕ) (θ : ℝ) {r : ℝ} (hr : r ∈ Set.Ioo (-1 : ℝ) 1)
+theorem d_strict (n : ℕ) (θ : ℝ) {r : ℝ} (hr : r ∈ Set.Ioo (-1 : ℝ) 1)
     (j : ℕ) : 0 < D n θ r j := by
   obtain ⟨ha, hb⟩ := hr
   unfold D c
@@ -62,7 +62,7 @@ theorem pot_radial (b : ℝ) (n : ℕ) (θ : ℝ) {r : ℝ} (hr : r ∈ Set.Ioo 
   convert (d_diff n θ r j).rpow_const (p := -b) (Or.inl hd.ne') using 1
   ring
 
-private theorem U_pot (b : ℝ) (n : ℕ) :
+theorem U_pot (b : ℝ) (n : ℕ) :
     U b n = fun u => (2:ℝ)^b * pot b n (π/n) (exp (-u)) := by
   ext u
   unfold U F pot
